@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { useVaultConfirmingRoles, vaultTexts } from 'modules/vaults';
+import { useVault, useVaultConfirmingRoles, vaultTexts } from 'modules/vaults';
 import { useDappStatus } from 'modules/web3';
 
 import { useConnectVault } from 'features/overview/hooks';
@@ -11,6 +11,7 @@ const { action } = vaultTexts.metrics.connectVault;
 
 export const ApproveButton = () => {
   const { address } = useDappStatus();
+  const { activeVault } = useVault();
   const { connectVault } = useConnectVault();
   const { hasAdmin } = useVaultConfirmingRoles();
 
@@ -23,7 +24,11 @@ export const ApproveButton = () => {
   }
 
   return (
-    <ButtonStyled size="xs" onClick={onClick}>
+    <ButtonStyled
+      size="xs"
+      onClick={onClick}
+      disabled={activeVault?.dashboardOrigin !== 'factory'}
+    >
       {action}
     </ButtonStyled>
   );

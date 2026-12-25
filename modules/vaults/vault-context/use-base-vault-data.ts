@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant';
 import { useQuery } from '@tanstack/react-query';
-import { type Address, zeroAddress, getAddress } from 'viem';
+import { type Address, zeroAddress, getAddress, getContract } from 'viem';
 import { SDKError } from '@lidofinance/lido-ethereum-sdk/common';
 import {
   LidoSDKVaultEntity,
@@ -14,6 +14,7 @@ import {
   VaultOwnerNotDashboardError,
   VaultNotCreatedByFactoryError,
   DashboardNotBelongToVault,
+  getDashboardOrigin,
 } from 'modules/vaults';
 import { BLOCK_POLLING_INTERVAL } from 'config/groups/web3';
 import { awaitWithTimeout } from 'utils/await-with-timeout';
@@ -175,6 +176,30 @@ export const useBaseVaultData = (
         blockNumber,
       });
 
+      // the Dashboard must be the one the factory deployed for this vault
+      const dashboardOrigin = isDashboard
+        ? await getDashboardOrigin(
+            vaultFactory.address,
+            vault.address,
+            dashboard.address,
+            async (address) => {
+              const factory =
+                address === vaultFactory.address
+                  ? vaultFactory
+                  : getContract({
+                      address,
+                      abi: vaultFactory.abi,
+                      client: publicClient,
+                    });
+              const [nonce, previousFactory] = await Promise.all([
+                publicClient.getTransactionCount({ address, blockNumber }),
+                factory.read.PREVIOUS_FACTORY(DEFAULT_CALL_OPTIONS),
+              ]);
+              return { nonce, previousFactory };
+            },
+          )
+        : 'unknown';
+
       const [operatorGrid, predepositGuarantee] = await Promise.all([
         vaultModule.contracts.getContractOperatorGrid(),
         vaultModule.contracts.getContractPredepositGuarantee(),
@@ -210,6 +235,7 @@ export const useBaseVaultData = (
         vault,
         vaultOwner,
         dashboard,
+        dashboardOrigin,
         hub,
         nodeOperator,
         pendingOwner,
