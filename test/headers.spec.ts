@@ -11,7 +11,7 @@ import {
 import { CONFIG } from './config.js';
 
 // case for only wildcard in config
-CACHE_CONTROL_PAGES[CACHE_CONTROL_PAGES.indexOf('/favicon:size*')] =
+CACHE_CONTROL_PAGES[CACHE_CONTROL_PAGES.indexOf('/favicon:size')] =
   '/favicon.ico';
 
 // SSG routes that previously received no CSP headers due to HOC + getStaticProps interaction
@@ -126,7 +126,7 @@ test.describe('CSP Headers', () => {
 
       test('script-src contains sha256 hash for inline theme script', () => {
         expect(directives['script-src']).toContain(
-          "'sha256-wTvVT3oJ2rMAqNUILvSYccTn53N47S3NIZbPE0ql0No='",
+          "'sha256-AoqO9dXEyRJxzqYF7OiQEEitUafxo4VZH3HgFD2cfiw='",
         );
       });
 

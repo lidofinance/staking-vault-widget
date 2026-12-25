@@ -32,7 +32,7 @@ const isIPFSMode = process.env.IPFS_MODE === 'true';
 export const CACHE_CONTROL_HEADER = 'x-cache-control';
 export const CACHE_CONTROL_PAGES = [
   '/manifest.json',
-  '/favicon:size*',
+  '/favicon:size',
   '/apple-touch-icon.png',
   '/lido-preview.jpg',
   '/fonts/fira-code.woff2',

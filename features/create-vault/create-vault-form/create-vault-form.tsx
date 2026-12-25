@@ -1,9 +1,9 @@
-import { FC, PropsWithChildren, useCallback } from 'react';
+import { FC, PropsWithChildren, useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useDappStatus } from 'modules/web3';
+import { type TransactionResponse, useDappStatus } from 'modules/web3';
 import { FormController } from 'shared/hook-form/form-controller';
 
 import {
@@ -29,6 +29,11 @@ import { vaultListQueryKeys } from 'modules/vaults';
 
 const AFTER_SUBMIT_RESET_OPTIONS = {
   keepValues: true,
+};
+
+type CreatedVault = {
+  result: TransactionResponse;
+  values: CreateVaultFormValues;
 };
 
 export const CreateVaultForm: FC<PropsWithChildren> = () => {
@@ -57,18 +62,25 @@ export const CreateVaultForm: FC<PropsWithChildren> = () => {
     },
   );
 
-  const { createVault, retryEvent, mutation } = useCreateVault();
+  const { createVault, retryEvent } = useCreateVault();
+  const { getValues } = formObject;
+  // The result screen keeps its own copy: the form is reset on account or chain
+  // change, and the mutation is reset when the wallet's AA support changes.
+  const [createdVault, setCreatedVault] = useState<CreatedVault>();
 
   const onSubmit = useCallback(
     async (data: CreateVaultSchema): Promise<boolean> => {
-      const { success } = await createVault(data);
+      // copied before sending: the form can be reset or edited while pending
+      const values = structuredClone(getValues());
+      const { success, result } = await createVault(data);
+      if (success) setCreatedVault({ result, values });
       await queryClient.refetchQueries(
         { queryKey: vaultListQueryKeys().vaultsListBase },
         { cancelRefetch: true, throwOnError: false },
       );
       return success;
     },
-    [createVault, queryClient],
+    [createVault, getValues, queryClient],
   );
 
   const step = formObject.watch('step');
@@ -78,12 +90,14 @@ export const CreateVaultForm: FC<PropsWithChildren> = () => {
       formObject={formObject}
       onSubmit={onSubmit}
       retryEvent={retryEvent}
-      // this allows not to reset values and display ResultOverview
       afterSubmitResetOptions={AFTER_SUBMIT_RESET_OPTIONS}
     >
       <FormBlock>
-        {mutation.isSuccess ? (
-          <ResultOverview transactionResult={mutation.data} />
+        {createdVault ? (
+          <ResultOverview
+            transactionResult={createdVault.result}
+            values={createdVault.values}
+          />
         ) : (
           <>
             <FormSubtitle data-testid="createVault-formSubtitle">
