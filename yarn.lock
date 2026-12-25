@@ -1839,6 +1839,11 @@
   resolved "https://registry.npmjs.org/@humanwhocodes/object-schema/-/object-schema-2.0.2.tgz"
   integrity sha512-6EwiSjwWYP7pTckG6I5eyFANjPhmPjUX9JRLUSfNPC7FX7zK9gyZAfUEaECL6ALTpGX5AjnBq3C9XmVWPitNpw==
 
+"@inline-svg-unique-id/react@1.2.3":
+  version "1.2.3"
+  resolved "https://registry.yarnpkg.com/@inline-svg-unique-id/react/-/react-1.2.3.tgz#7b682183d1d2a4cb9e1ace10569c1d4b45589604"
+  integrity sha512-Tf6u4pTdkeN4BLuh4aHNFDrKxUoiNbCglou3IDem7x0KRCt/rrhRgLljx85X2k5aAUdLvDhQcpeKVePFarF+8w==
+
 "@ipld/dag-pb@^4.1.5":
   version "4.1.5"
   resolved "https://registry.yarnpkg.com/@ipld/dag-pb/-/dag-pb-4.1.5.tgz#e3bdf11995e038877a737e3684d2382e481b60df"
@@ -2293,13 +2298,14 @@
   dependencies:
     typescript "^4.7"
 
-"@lidofinance/lido-app-ui@^1.1.2":
-  version "1.1.3"
-  resolved "https://registry.npmjs.org/@lidofinance/lido-app-ui/-/lido-app-ui-1.1.3.tgz#5743249ab546a28f5c4c576d08664bfe44e6030b"
-  integrity sha512-L324Uy2sOYJP43828B3bi+Yh+It+/YGxZNumxFLY12wBVAGHVTn+LU9X9LOS/VYLL23qvNkyWh1EjezWQeODhw==
+"@lidofinance/lido-app-ui@^2.5.1":
+  version "2.5.1"
+  resolved "https://registry.yarnpkg.com/@lidofinance/lido-app-ui/-/lido-app-ui-2.5.1.tgz#81019d21e753930d26581ed4f75c919c270148eb"
+  integrity sha512-gYi1UD32wPUsxmKFAEjhJfb69MVWt9P+WiHjtrsHTzyS3pEQhsiDWEyzDKCXeiQEMCpub0eESy9MzOqOM3tPmA==
   dependencies:
-    "@lidofinance/lido-shared-ui" "^1.1.3"
+    "@lidofinance/lido-shared-ui" "^1.1.7"
     classnames "2.5.1"
+    react-jazzicon "1.0.4"
 
 "@lidofinance/lido-ethereum-sdk@4.11.0":
   version "4.11.0"
@@ -2313,18 +2319,18 @@
     ipfs-unixfs-importer "^15.4.0"
     multiformats "^13.4.0"
 
-"@lidofinance/lido-shared-ui@^1.1.3":
-  version "1.1.3"
-  resolved "https://registry.npmjs.org/@lidofinance/lido-shared-ui/-/lido-shared-ui-1.1.3.tgz#4743bdcdbe9078a5f16e00e958557b442239ecd2"
-  integrity sha512-UtIHUPLmesDb1HLDYneC5fWSZ2Z0IOD8+2cR1U+zTOzBxUCQNnqzLkDcRBC2z9VX/d06nvfLINLoOs/f7cySAw==
+"@lidofinance/lido-shared-ui@^1.1.7":
+  version "1.1.7"
+  resolved "https://registry.yarnpkg.com/@lidofinance/lido-shared-ui/-/lido-shared-ui-1.1.7.tgz#e0a91604f63726dd9d36e112c86893222a5ed52b"
+  integrity sha512-T4d89b0/nK275PHhrSSpA8yjXVLVv4FsUgKfesoAivhTb1wKkxBw6GH0qjZWmGgffJdT0o9fMArikDmKkw8oiw==
   dependencies:
     classnames "2.5.1"
-    ua-parser-js "2.0.3"
+    ua-parser-js "2.0.10"
 
-"@lidofinance/lido-ui@^3.42.2":
-  version "3.42.2"
-  resolved "https://registry.yarnpkg.com/@lidofinance/lido-ui/-/lido-ui-3.42.2.tgz#5d5607e28445284004f6f378735cf5973cdc20d9"
-  integrity sha512-YRP3Dj0ZS8NUdy4jg78+WpwwagQRkNE+EuC/8TQGxXj5cCFqZBzslnASIvfoSEh94x0tDaiga0AEiDKldUrHGg==
+"@lidofinance/lido-ui@^3.45.3":
+  version "3.45.3"
+  resolved "https://registry.yarnpkg.com/@lidofinance/lido-ui/-/lido-ui-3.45.3.tgz#41043a7261e3706e1488605974552ed5246558df"
+  integrity sha512-ArdG0hDeL+Secc2UFinhZzmi2jrNpDpYkn2jtMcAL13wCU69NWxwW6WqwzWK+qNPzHK4eEVJZbbMAg1g2jBgaQ==
   dependencies:
     "@styled-system/should-forward-prop" "5.1.5"
     react-collapsed "4.2.0"
@@ -2332,7 +2338,7 @@
     react-toastify "7.0.4"
     react-transition-group "4"
     styled-system "5.1.5"
-    ua-parser-js "^1.0.35"
+    ua-parser-js "^2.0.10"
     use-callback-ref "1.2.5"
 
 "@lidofinance/next-api-wrapper@^0.51.0":
@@ -3989,14 +3995,6 @@
   version "0.7.34"
   resolved "https://registry.npmjs.org/@types/ms/-/ms-0.7.34.tgz"
   integrity sha512-nG96G3Wp6acyAgJqGasjODb+acrI7KltPiRxzHPXnP3NgI28bpQDRv53olbqGXbfcgF5aiiHmO3xpwEpS5Ld9g==
-
-"@types/node-fetch@^2.6.12":
-  version "2.6.13"
-  resolved "https://registry.npmjs.org/@types/node-fetch/-/node-fetch-2.6.13.tgz#e0c9b7b5edbdb1b50ce32c127e85e880872d56ee"
-  integrity sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw==
-  dependencies:
-    "@types/node" "*"
-    form-data "^4.0.4"
 
 "@types/node@*", "@types/node@^18.6.1":
   version "18.19.10"
@@ -6773,7 +6771,7 @@ for-each@^0.3.3:
   dependencies:
     is-callable "^1.1.3"
 
-form-data@^4.0.4, form-data@^4.0.5, form-data@^4.0.6:
+form-data@^4.0.5, form-data@^4.0.6:
   version "4.0.6"
   resolved "https://registry.yarnpkg.com/form-data/-/form-data-4.0.6.tgz#28e864e1b786dbebb68db1f452f9635278665827"
   integrity sha512-vKatAh4SlVfgbv+YtmhiRjhEMJsYpsG1Y2rMQtR+SVSbytsSD1YGzDIcrAJmdFec88u/+VoGmxnl+80gL1tRCQ==
@@ -9610,9 +9608,9 @@ react-is@^18.0.0, react-is@^18.2.0:
   resolved "https://registry.npmjs.org/react-is/-/react-is-18.2.0.tgz"
   integrity sha512-xWGDIW6x921xtzPkhiULtthJHoJvBbF3q26fzloPCK0hsvxtPVelvftw3zjbHWSkR2km9Z+4uxbDDK/6Zw9B8w==
 
-react-jazzicon@^1.0.4:
+react-jazzicon@1.0.4, react-jazzicon@^1.0.4:
   version "1.0.4"
-  resolved "https://registry.npmjs.org/react-jazzicon/-/react-jazzicon-1.0.4.tgz"
+  resolved "https://registry.yarnpkg.com/react-jazzicon/-/react-jazzicon-1.0.4.tgz#31e5f6908e042786ba93a9093b852dea1870e7a0"
   integrity sha512-/3kWv5vtAhI18GBFoqjpxRTtL+EImuB73PAC02r/zJQ6E+PAUmoBx8edYvTCIYHwS01uFf6N3elTDqSrVPwg4w==
   dependencies:
     mersenne-twister "^1.1.0"
@@ -10796,21 +10794,23 @@ ua-parser-js@1.0.41:
   resolved "https://registry.yarnpkg.com/ua-parser-js/-/ua-parser-js-1.0.41.tgz#bd04dc9ec830fcf9e4fad35cf22dcedd2e3b4e9c"
   integrity sha512-LbBDqdIC5s8iROCUjMbW1f5dJQTEFB1+KO9ogbvlb3nm9n4YHa5p4KTvFPWvh2Hs8gZMBuiB1/8+pdfe/tDPug==
 
-ua-parser-js@2.0.3:
-  version "2.0.3"
-  resolved "https://registry.npmjs.org/ua-parser-js/-/ua-parser-js-2.0.3.tgz#2f18f747c83d74c0902d14366bdf58cc14526088"
-  integrity sha512-LZyXZdNttONW8LjzEH3Z8+6TE7RfrEiJqDKyh0R11p/kxvrV2o9DrT2FGZO+KVNs3k+drcIQ6C3En6wLnzJGpw==
+ua-parser-js@2.0.10:
+  version "2.0.10"
+  resolved "https://registry.yarnpkg.com/ua-parser-js/-/ua-parser-js-2.0.10.tgz#a28f1087ef5a3fff5aeb6bd86258841bfb6327b8"
+  integrity sha512-t+3Ktbq0Ies2vaSezfOaWiolH4OigQIO1dk+1xDpOydB1COVPocVYOrEV5rqZ0kFY9XYG1v9LutCyMgYBpABcw==
   dependencies:
-    "@types/node-fetch" "^2.6.12"
     detect-europe-js "^0.1.2"
     is-standalone-pwa "^0.1.1"
-    node-fetch "^2.7.0"
     ua-is-frozen "^0.1.2"
 
-ua-parser-js@^1.0.35:
-  version "1.0.37"
-  resolved "https://registry.npmjs.org/ua-parser-js/-/ua-parser-js-1.0.37.tgz"
-  integrity sha512-bhTyI94tZofjo+Dn8SN6Zv8nBDvyXTymAdM3LDI/0IboIUwTu1rEhW7v2TfiVsoYWgkQ4kOVqnI8APUFbIQIFQ==
+ua-parser-js@^2.0.10:
+  version "2.0.11"
+  resolved "https://registry.yarnpkg.com/ua-parser-js/-/ua-parser-js-2.0.11.tgz#2fb8dbcb7d9642c326089fd74451e18723ea9772"
+  integrity sha512-psggL9R6FzKvSinyTHEMZZWqFFqmcEidWD38AJm6/Axk0TUyrIyeK/MKUhZCf/2xCVRqAgr1fBNspE1bxmUTyg==
+  dependencies:
+    detect-europe-js "^0.1.2"
+    is-standalone-pwa "^0.1.1"
+    ua-is-frozen "^0.1.2"
 
 ufo@^1.6.1, ufo@^1.6.3:
   version "1.6.3"

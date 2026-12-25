@@ -1,5 +1,5 @@
 const SCRIPT_SHA256 =
-  "'sha256-wTvVT3oJ2rMAqNUILvSYccTn53N47S3NIZbPE0ql0No='";
+  "'sha256-AoqO9dXEyRJxzqYF7OiQEEitUafxo4VZH3HgFD2cfiw='";
 
 const WALLETCONNECT_HOSTS = [
   'https://*.walletconnect.org',

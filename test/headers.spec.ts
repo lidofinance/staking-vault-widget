@@ -126,7 +126,7 @@ test.describe('CSP Headers', () => {
 
       test('script-src contains sha256 hash for inline theme script', () => {
         expect(directives['script-src']).toContain(
-          "'sha256-wTvVT3oJ2rMAqNUILvSYccTn53N47S3NIZbPE0ql0No='",
+          "'sha256-AoqO9dXEyRJxzqYF7OiQEEitUafxo4VZH3HgFD2cfiw='",
         );
       });
 
