@@ -33,7 +33,11 @@ const vaultCreatedLog = (vault: Address, emitter: Address = FACTORY) => ({
 
 type TestLog = ReturnType<typeof vaultCreatedLog>;
 
-const receipt = (logs: TestLog[]) => ({
+const receipt = (
+  logs: TestLog[],
+  status: 'success' | 'reverted' = 'success',
+) => ({
+  status,
   transactionHash: TX_HASH,
   blockNumber: 1n,
   logs,
@@ -51,6 +55,7 @@ const aaResult = (
   fullLogs: TestLog[],
   scopedLogs: TestLog[][],
   chainId: number = MAINNET,
+  status: 'success' | 'reverted' = 'success',
 ) =>
   ({
     chainId,
@@ -59,7 +64,7 @@ const aaResult = (
     receipts: [receipt(fullLogs)],
     callStatus: {
       status: 'success',
-      receipts: scopedLogs.map((logs) => receipt(logs)),
+      receipts: scopedLogs.map((logs) => receipt(logs, status)),
     },
   }) as unknown as TransactionResponse;
 
@@ -121,6 +126,36 @@ describe('parseVaultTx', () => {
     );
     expect(result.vaultAddress).toBeNull();
     expect(result.txHash).toBe(TX_HASH);
+  });
+
+  describe('wallet receipts without logs (Ambire)', () => {
+    it('reads the on-chain receipt', () => {
+      const result = parseVaultTx(
+        aaResult([vaultCreatedLog(OUR_VAULT)], [[]]),
+        resolveFactory,
+      );
+      expect(lower(result.vaultAddress)).toBe(OUR_VAULT.toLowerCase());
+      expect(result.txHash).toBe(TX_HASH);
+    });
+
+    it('returns null when the bundle holds more than one factory event', () => {
+      const result = parseVaultTx(
+        aaResult(
+          [vaultCreatedLog(FOREIGN_VAULT), vaultCreatedLog(OUR_VAULT)],
+          [[]],
+        ),
+        resolveFactory,
+      );
+      expect(result.vaultAddress).toBeNull();
+    });
+
+    it('does not take a bundle event when the own call reverted', () => {
+      const result = parseVaultTx(
+        aaResult([vaultCreatedLog(FOREIGN_VAULT)], [[]], MAINNET, 'reverted'),
+        resolveFactory,
+      );
+      expect(result.vaultAddress).toBeNull();
+    });
   });
 
   describe('network switch after submission', () => {

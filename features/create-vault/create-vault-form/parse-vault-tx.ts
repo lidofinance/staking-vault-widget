@@ -25,9 +25,15 @@ type ParsedVaultTx = {
  * In the AA (EIP-5792) flow `receipts` holds the full on-chain tx receipt, which
  * in a shared 4337 bundle can contain other users' operations (and their
  * `VaultCreated` events). The wallet's `callStatus.receipts` are scoped to the
- * user's own calls, so they are the log source there. Logs are additionally
- * filtered by the factory emitter, and an address is returned only when exactly
- * one `VaultCreated` event is found — anything ambiguous yields `null`.
+ * user's own calls, so they are the log source there.
+ *
+ * A wallet that returns no logs (Ambire) leaves the on-chain receipt as the only
+ * source. It is read only if every wallet receipt reports success: otherwise the
+ * single `VaultCreated` of a shared bundle could belong to someone else.
+ *
+ * Logs are additionally filtered by the factory emitter, and an address is
+ * returned only when exactly one `VaultCreated` event is found — anything
+ * ambiguous yields `null`.
  *
  * The factory is resolved for the chain the tx was submitted on
  * (`result.chainId`), not the currently connected one, so the result survives
@@ -47,15 +53,17 @@ export const parseVaultTx = (
     scopedReceipts?.at(-1)?.transactionHash ??
     null;
 
-  const scopedLogs =
-    scopedReceipts && scopedReceipts.length > 0
-      ? scopedReceipts.flatMap((receipt) => receipt.logs)
-      : lastReceipt?.logs;
+  const walletLogs =
+    scopedReceipts?.flatMap((receipt) => receipt.logs ?? []) ?? [];
+  const isEveryReceiptSuccessful =
+    scopedReceipts?.every((receipt) => receipt.status === 'success') ?? true;
+  const onchainLogs = isEveryReceiptSuccessful ? lastReceipt?.logs : undefined;
+  const logs = walletLogs.length > 0 ? walletLogs : onchainLogs;
 
-  if (!factoryAddress || !scopedLogs || scopedLogs.length === 0)
+  if (!factoryAddress || !logs || logs.length === 0)
     return { vaultAddress: null, txHash };
 
-  const factoryLogs = scopedLogs.filter(
+  const factoryLogs = logs.filter(
     (log) => !!log.address && isAddressEqual(log.address, factoryAddress),
   );
 
