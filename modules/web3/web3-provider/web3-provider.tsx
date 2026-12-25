@@ -11,12 +11,14 @@ import { http, publicActions } from 'viem';
 import { WagmiProvider, createConfig, useConnections, fallback } from 'wagmi';
 import * as WagmiChains from 'wagmi/chains';
 
-import { ReefKnotProvider, getDefaultConfig } from 'reef-knot/core-react';
 import {
-  ReefKnotWalletsModal,
+  ReefKnotProvider,
+  getDefaultConfig,
   getDefaultWalletsModalConfig,
-} from 'reef-knot/connect-wallet-modal';
-import { WalletIdsEthereum, WalletsListEthereum } from 'reef-knot/wallets';
+  WalletIdsEthereum,
+  WalletsListEthereum,
+} from 'reef-knot';
+import { ReefKnotWalletsModal } from '@reef-knot/ui-lido-legacy';
 
 import { useThemeToggle } from '@lidofinance/lido-ui';
 
@@ -127,6 +129,7 @@ export const Web3Provider: FC<PropsWithChildren> = ({ children }) => {
 
     const mainnetConfig = createConfig({
       chains: [WagmiChains.mainnet],
+      ccipRead: false,
       ssr: true,
       connectors: [],
       batch: {
@@ -169,6 +172,7 @@ export const Web3Provider: FC<PropsWithChildren> = ({ children }) => {
       // Wagmi config args
       transports: transportMap,
       chains: supportedChains,
+      ccipRead: false,
       autoConnect: isWalletConnectionAllowed,
       ssr: true,
       pollingInterval: config.PROVIDER_POLLING_INTERVAL,
