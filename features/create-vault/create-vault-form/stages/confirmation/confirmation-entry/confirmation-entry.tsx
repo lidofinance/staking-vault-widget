@@ -11,12 +11,15 @@ import { ConfirmTime } from './confirm-time';
 import { ConfirmationLabel, ListItem } from './styles';
 
 import type {
+  CreateVaultFormValues,
   InputDataType,
   MainSettingsEntryType,
 } from 'features/create-vault/types';
 
 export type ConfirmationDataProps = MainSettingsEntryType & {
   showHint?: boolean;
+  // shown instead of the current form values
+  values?: CreateVaultFormValues;
 };
 
 const getComponentByType = (dataType: InputDataType) => {
@@ -44,9 +47,10 @@ export const ConfirmationEntry: FC<ConfirmationDataProps> = ({
   description,
   dataTestId,
   showHint,
+  values,
 }) => {
   const { getValues } = useFormContext();
-  const value = getValues(name);
+  const value = values ? values[name] : getValues(name);
   const DataComponent = getComponentByType(dataType);
 
   if (!DataComponent) return null;

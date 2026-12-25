@@ -1,7 +1,6 @@
 import type { Hash } from 'viem';
 import { Link } from '@lidofinance/lido-ui';
 
-import { config } from 'config';
 import { useDappStatus } from 'modules/web3';
 import { getEtherscanTxLink } from 'utils/etherscan';
 import { useShowCallsStatus } from 'wagmi';
@@ -31,15 +30,14 @@ export const TxLinkAA = ({ callId }: TxLinkAAProps) => {
 
 export const TxLinkEtherscan = (props: TxLinkEtherscanProps) => {
   const { txHash, text = 'View on Etherscan', onClick } = props;
-  const { walletChainId } = useDappStatus();
+  // the dApp chain, not the wallet one: the wallet may switch to another
+  // network after the transaction is sent
+  const { chainId } = useDappStatus();
 
   if (!txHash) return null;
 
   return (
-    <Link
-      onClick={onClick}
-      href={getEtherscanTxLink(walletChainId ?? config.defaultChain, txHash)}
-    >
+    <Link onClick={onClick} href={getEtherscanTxLink(chainId, txHash)}>
       {text}
     </Link>
   );
