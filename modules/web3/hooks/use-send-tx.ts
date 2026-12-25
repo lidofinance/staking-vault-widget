@@ -23,6 +23,7 @@ import { TransactionModalState } from 'shared/components/transaction-modal/types
 import { useAddressValidation } from 'providers/address-validation-provider';
 
 import { useAA } from './use-aa';
+import { isRevertedForAccount } from '../utils/user-operations';
 import type { SupportedChainIds } from '../types';
 
 export type TransactionEntry = {
@@ -50,6 +51,10 @@ type TransactionError = Error;
 export type TransactionResponse = {
   /** Chain the transaction was submitted on (captured at send time). */
   chainId: SupportedChainIds;
+  /** Account the transaction was sent from (captured at send time). */
+  account: Address;
+  /** What was sent, so that a result can be matched against the request. */
+  transactions: TransactionEntry[];
   lastTxBlock: bigint;
   receipts: TransactionReceipt[];
 } & (
@@ -116,6 +121,8 @@ export const useSendTransaction = () => {
           publicClient && walletClient,
           '[useSendTransaction] Public or wallet clients are not initialized',
         );
+        // pinned like the chain: a bundle receipt is filtered by this account
+        const submittedAccount = walletClient.account.address;
 
         dispatchModal({
           type: 'init',
@@ -193,7 +200,11 @@ export const useSendTransaction = () => {
           }
 
           // TODO: async check if user want to retry with legacy flow
-          if (callStatus.status === 'failure') {
+          if (
+            callStatus.status === 'failure' ||
+            // Ambire reports success even when a call has reverted
+            callStatus.receipts?.some(({ status }) => status === 'reverted')
+          ) {
             throw new Error('Batch failed');
           }
 
@@ -209,11 +220,18 @@ export const useSendTransaction = () => {
               timeout: AA_TX_POLLING_TIMEOUT,
             });
 
+            // a bundle succeeds as a tx even if our operation in it has not
+            if (isRevertedForAccount(receipt, submittedAccount)) {
+              throw new Error('Batch failed');
+            }
+
             receipts = [receipt];
           }
 
           const transactionResult = {
             chainId: submittedChainId,
+            account: submittedAccount,
+            transactions,
             isAA,
             callStatus,
             receipts,
@@ -274,13 +292,16 @@ export const useSendTransaction = () => {
 
           receipts.push(txReceipt);
 
-          if (txReceipt.status !== 'success') {
+          // smart wallets may return the hash of a bundle here as well
+          if (isRevertedForAccount(txReceipt, submittedAccount)) {
             throw new Error('Transaction failed');
           }
         }
 
         const transactionResult = {
           chainId: submittedChainId,
+          account: submittedAccount,
+          transactions,
           isAA: useSendCalls,
           receipts,
           lastTxBlock: receiptsToLastBlock(receipts),

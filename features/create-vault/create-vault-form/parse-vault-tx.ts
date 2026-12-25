@@ -1,7 +1,7 @@
 import {
   type Address,
   type Hash,
-  type Log,
+  decodeFunctionData,
   isAddressEqual,
   parseEventLogs,
 } from 'viem';
@@ -9,6 +9,7 @@ import {
 import { VaultFactoryAbi } from '@lidofinance/lido-ethereum-sdk/stvault';
 
 import type { TransactionResponse } from 'modules/web3';
+import { getAccountLogs } from 'modules/web3/utils/user-operations';
 
 export type VaultFactoryResolver = (
   chainId: TransactionResponse['chainId'],
@@ -19,21 +20,26 @@ type ParsedVaultTx = {
   txHash: Hash | null;
 };
 
+/** The default admin the sent tx asked the factory for. */
+const getRequestedOwner = ({ transactions }: TransactionResponse) => {
+  const call = decodeFunctionData({
+    abi: VaultFactoryAbi,
+    data: transactions[0].data,
+  });
+  return call.functionName === 'createVaultWithDashboard'
+    ? call.args[0]
+    : undefined;
+};
+
 /**
  * Extracts the created vault address from the user's own create-vault tx.
  *
- * In the AA (EIP-5792) flow `receipts` holds the full on-chain tx receipt, which
- * in a shared 4337 bundle can contain other users' operations (and their
- * `VaultCreated` events). The wallet's `callStatus.receipts` are scoped to the
- * user's own calls, so they are the log source there.
- *
- * A wallet that returns no logs (Ambire) leaves the on-chain receipt as the only
- * source. It is read only if every wallet receipt reports success: otherwise the
- * single `VaultCreated` of a shared bundle could belong to someone else.
- *
- * Logs are additionally filtered by the factory emitter, and an address is
- * returned only when exactly one `VaultCreated` event is found — anything
- * ambiguous yields `null`.
+ * Only the on-chain receipt is read. A wallet's `callStatus` may lack the logs or
+ * report success for a reverted operation, so nothing but the tx hash is taken
+ * from it. In a shared 4337 bundle only the logs of the sender's operations are
+ * considered. A vault counts if the factory reports it with the owner the sent tx
+ * asked for, which rules out the hash of someone else's tx. Anything but exactly
+ * one such vault yields `null`.
  *
  * The factory is resolved for the chain the tx was submitted on
  * (`result.chainId`), not the currently connected one, so the result survives
@@ -43,40 +49,29 @@ export const parseVaultTx = (
   result: TransactionResponse,
   resolveFactory: VaultFactoryResolver,
 ): ParsedVaultTx => {
-  const { receipts } = result;
+  const receipt = result.receipts?.at(-1);
   const factoryAddress = resolveFactory(result.chainId);
-  const scopedReceipts = result.isAA ? result.callStatus.receipts : undefined;
+  const txHash = receipt?.transactionHash ?? null;
 
-  const lastReceipt = receipts?.at(-1);
-  const txHash =
-    lastReceipt?.transactionHash ??
-    scopedReceipts?.at(-1)?.transactionHash ??
-    null;
+  if (!factoryAddress || !receipt) return { vaultAddress: null, txHash };
 
-  const walletLogs =
-    scopedReceipts?.flatMap((receipt) => receipt.logs ?? []) ?? [];
-  const isEveryReceiptSuccessful =
-    scopedReceipts?.every((receipt) => receipt.status === 'success') ?? true;
-  const onchainLogs = isEveryReceiptSuccessful ? lastReceipt?.logs : undefined;
-  const logs = walletLogs.length > 0 ? walletLogs : onchainLogs;
-
-  if (!factoryAddress || !logs || logs.length === 0)
-    return { vaultAddress: null, txHash };
-
-  const factoryLogs = logs.filter(
-    (log) => !!log.address && isAddressEqual(log.address, factoryAddress),
+  const factoryLogs = getAccountLogs(receipt.logs, result.account).filter(
+    (log) => isAddressEqual(log.address, factoryAddress),
   );
 
-  const events = parseEventLogs({
+  const requestedOwner = getRequestedOwner(result);
+
+  const created = parseEventLogs({
     abi: VaultFactoryAbi,
-    // wallet call receipts carry only address/data/topics, which is all
-    // parseEventLogs needs for decoding
-    logs: factoryLogs as Log[],
+    logs: factoryLogs,
     strict: true,
-    eventName: 'VaultCreated',
-  });
+    eventName: 'DashboardCreated',
+  }).filter(
+    ({ args }) =>
+      !!requestedOwner && isAddressEqual(args.admin, requestedOwner),
+  );
 
-  if (events.length !== 1) return { vaultAddress: null, txHash };
+  if (created.length !== 1) return { vaultAddress: null, txHash };
 
-  return { vaultAddress: events[0].args.vault, txHash };
+  return { vaultAddress: created[0].args.vault, txHash };
 };
