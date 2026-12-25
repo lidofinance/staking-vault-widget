@@ -912,6 +912,18 @@ export const vaultTexts = {
       },
     },
     banners: {
+      dashboardOrigin: {
+        foreign: {
+          title: 'Do not add funds to this stVault',
+          description:
+            'Its Dashboard contract was not deployed for it by the Lido VaultFactory, so someone else may control the funds. Supply, repay, rebalance and connect are disabled.',
+        },
+        unknown: {
+          title: 'Dashboard contract could not be verified',
+          description:
+            'Supply, repay, rebalance and connect are disabled. Reload the page to try again.',
+        },
+      },
       vaultConnection: {
         pendingConnect: {
           title: 'stVault is waiting connection to VaultHub',

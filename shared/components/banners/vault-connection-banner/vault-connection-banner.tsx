@@ -3,11 +3,12 @@ import { vaultTexts } from 'modules/vaults/consts/texts';
 
 import { NoticeContainer } from '../../notice-container';
 
+import { DashboardOriginBanner } from '../dashboard-origin-banner';
 import { PendingConnect } from './pending-connect';
 
 const texts = vaultTexts.metrics.banners.vaultConnection;
 
-export const VaultConnectionBanner = () => {
+const ConnectionStateBanner = () => {
   const { activeVault } = useVault();
   const { isPendingConnect, isPendingDisconnect, isVaultConnected } =
     activeVault ?? {};
@@ -28,3 +29,10 @@ export const VaultConnectionBanner = () => {
     <NoticeContainer type="info" title={title} description={description} />
   );
 };
+
+export const VaultConnectionBanner = () => (
+  <>
+    <DashboardOriginBanner />
+    <ConnectionStateBanner />
+  </>
+);

@@ -12,6 +12,7 @@ import {
   vaultTexts,
   GoToVault,
   getWethContract,
+  assertTrustedDashboard,
 } from 'modules/vaults';
 
 import { readWithReport, useReportCalls } from 'modules/vaults/report';
@@ -33,6 +34,7 @@ export const useSupply = () => {
         mintAddress,
       }: SupplyFormValidatedValues) => {
         invariant(activeVault, '[useSupply] activeVault is undefined');
+        assertTrustedDashboard(activeVault);
         const wethContract = getWethContract(publicClient);
 
         let prepareTransactions: () => Promise<TransactionEntry[]> = () =>

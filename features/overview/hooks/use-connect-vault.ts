@@ -1,7 +1,12 @@
 import { useCallback } from 'react';
 import invariant from 'tiny-invariant';
 
-import { GoToVault, useVault, vaultTexts } from 'modules/vaults';
+import {
+  GoToVault,
+  useVault,
+  vaultTexts,
+  assertTrustedDashboard,
+} from 'modules/vaults';
 import { useSendTransaction, withSuccess } from 'modules/web3';
 
 import { useTierRequest } from './use-tier-request';
@@ -24,6 +29,8 @@ export const useConnectVault = () => {
         !activeVault.isVaultDisconnected,
         '[useConnectVault] vault owner is not a valid dashboard contract',
       );
+
+      assertTrustedDashboard(activeVault);
 
       const { data, value } = dataToTx(proposedTier, proposedVaultLimitShares);
 

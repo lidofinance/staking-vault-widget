@@ -6,6 +6,7 @@ import {
   vaultTexts,
   GoToVault,
   useReportCalls,
+  assertTrustedDashboard,
 } from 'modules/vaults';
 import {
   TransactionEntry,
@@ -30,6 +31,8 @@ export const useRepay = () => {
       async ({ amount, token }: RepayFormValidatedValues) => {
         invariant(activeVault, '[useRepay] activeVault is undefined');
         invariant(liabilityShares, '[useRepay] liabilityShares is undefined');
+
+        assertTrustedDashboard(activeVault);
 
         const loadingActionText = vaultTexts.actions.repay.loading(token);
         const mainActionCompleteText =
