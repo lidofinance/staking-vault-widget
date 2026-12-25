@@ -12,6 +12,7 @@ import {
   GoToVault,
   useReportCalls,
   useVaultOverviewData,
+  assertTrustedDashboard,
 } from 'modules/vaults';
 
 import type { RebalanceFormValidatedValues } from '../types';
@@ -40,6 +41,9 @@ export const useRebalance = () => {
         const { isForceRebalance } = vaultOverviewData;
 
         const { hub, dashboard, address } = activeVault;
+
+        // force rebalance goes through VaultHub and is permissionless
+        if (!isForceRebalance) assertTrustedDashboard(activeVault);
 
         const modalTitle =
           !isForceRebalance && isSupplyEth && supplyEth > 0n

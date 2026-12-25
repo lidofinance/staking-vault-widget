@@ -17,6 +17,7 @@ import {
 import type { RegisteredPublicClient } from '../web3';
 import type { Confirmation } from '../../utils/get-confirmations';
 import { PDG_POLICY } from './consts';
+import type { DashboardOrigin } from './utils/dashboard-origin';
 
 export type VaultConnection = ReadContractReturnType<
   typeof VaultHubAbi,
@@ -74,6 +75,7 @@ export type VaultBaseInfo = {
   vault: Vault;
   hub: VaultHub;
   dashboard: Dashboard;
+  dashboardOrigin: DashboardOrigin;
   operatorGrid: OperatorGrid;
   lazyOracle: LazyOracle;
   predepositGuarantee: PredepositGuarantee;

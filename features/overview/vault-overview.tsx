@@ -9,6 +9,7 @@ import {
 import invariant from 'tiny-invariant';
 
 import { vaultTexts, useVaultOverviewData } from 'modules/vaults';
+import { DashboardOriginBanner } from 'shared/components';
 
 import {
   OverviewContent,
@@ -90,6 +91,7 @@ export const VaultOverview: FC<PropsWithChildren> = () => {
       <OverviewContentWrapper>
         <Content>
           <General />
+          <DashboardOriginBanner />
           <VaultDisconnected />
           <OverviewContent />
           <RetryFetching />
