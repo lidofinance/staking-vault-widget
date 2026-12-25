@@ -11,7 +11,7 @@ import {
 import { CONFIG } from './config.js';
 
 // case for only wildcard in config
-CACHE_CONTROL_PAGES[CACHE_CONTROL_PAGES.indexOf('/favicon:size*')] =
+CACHE_CONTROL_PAGES[CACHE_CONTROL_PAGES.indexOf('/favicon:size')] =
   '/favicon.ico';
 
 // SSG routes that previously received no CSP headers due to HOC + getStaticProps interaction

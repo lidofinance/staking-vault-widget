@@ -6,7 +6,7 @@ import { Button } from '@lidofinance/lido-ui';
 import { appPaths } from 'consts/routing';
 import { vaultTexts } from 'modules/vaults';
 import { Hint, TxLinkEtherscan } from 'shared/components';
-import { parseVaultTx } from 'features/create-vault/create-vault-form/utils';
+import { parseCreateVaultTx } from 'features/create-vault/create-vault-form/utils';
 import { CONFIRM_ENTRIES } from 'features/create-vault/consts';
 
 import {
@@ -22,18 +22,24 @@ import {
 } from './styles';
 
 import type { TransactionResponse } from 'modules/web3';
+import type { CreateVaultFormValues } from 'features/create-vault/types';
 
 const connectionDepositTexts =
   vaultTexts.actions.createVault.fields.connectionDeposit;
 
 type ResultOverviewProps = {
   transactionResult?: TransactionResponse;
+  // settings as they were submitted
+  values: CreateVaultFormValues;
 };
 
-export const ResultOverview = ({ transactionResult }: ResultOverviewProps) => {
+export const ResultOverview = ({
+  transactionResult,
+  values,
+}: ResultOverviewProps) => {
   const { txHash, vaultAddress } = useMemo(() => {
     if (transactionResult) {
-      return parseVaultTx(transactionResult);
+      return parseCreateVaultTx(transactionResult);
     }
     return { vaultAddress: null, txHash: null };
   }, [transactionResult]);
@@ -54,7 +60,14 @@ export const ResultOverview = ({ transactionResult }: ResultOverviewProps) => {
       <List>
         <ConfirmInfoTitle>{'Main settings'}</ConfirmInfoTitle>
         {CONFIRM_ENTRIES.map((item) => {
-          return <ConfirmationEntry {...item} key={item.name} showHint />;
+          return (
+            <ConfirmationEntry
+              {...item}
+              key={item.name}
+              values={values}
+              showHint
+            />
+          );
         })}
         <ListItemCompact>
           <ConfirmationLabel>

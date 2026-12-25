@@ -5,22 +5,18 @@ import { useWatch } from 'react-hook-form';
 
 import { useDappStatus } from 'modules/web3';
 import { getEtherscanAddressLink } from 'utils/etherscan';
-import { config } from 'config';
 
 import { MainSettingsFormValidatedValues } from 'features/settings/main/types';
 
 export const RecipientEtherscan = () => {
-  const { walletChainId } = useDappStatus();
+  // the dApp chain: the vault lives there, whatever network the wallet is on
+  const { chainId } = useDappStatus();
   const nodeOperatorFeeRecipient = useWatch<MainSettingsFormValidatedValues>({
     name: 'feeRecipient',
   }) as string;
   const link = useMemo(
-    () =>
-      getEtherscanAddressLink(
-        walletChainId ?? config.defaultChain,
-        nodeOperatorFeeRecipient ?? '',
-      ),
-    [walletChainId, nodeOperatorFeeRecipient],
+    () => getEtherscanAddressLink(chainId, nodeOperatorFeeRecipient ?? ''),
+    [chainId, nodeOperatorFeeRecipient],
   );
 
   return (
